@@ -151,7 +151,13 @@ export function ResultsPreview({ assessmentResult }: { assessmentResult: any }) 
               <Button>
                 Request Consultation
               </Button>
-              <Button variant="outline" onClick={() => document.querySelector('[data-value="report"]')?.click()}>
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  const tabTrigger = document.querySelector('[data-value="report"]') as HTMLElement;
+                  if (tabTrigger) tabTrigger.click();
+                }}
+              >
                 <FileText className="mr-2 h-4 w-4" />
                 Generate Report
               </Button>
@@ -176,7 +182,13 @@ export function ResultsPreview({ assessmentResult }: { assessmentResult: any }) 
                 We couldn't generate your benchmark report because some required data is missing.
                 Please make sure your assessment is complete.
               </p>
-              <Button variant="outline" onClick={() => document.querySelector('[data-value="summary"]')?.click()}>
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  const tabTrigger = document.querySelector('[data-value="summary"]') as HTMLElement;
+                  if (tabTrigger) tabTrigger.click();
+                }}
+              >
                 Return to Summary
               </Button>
             </div>

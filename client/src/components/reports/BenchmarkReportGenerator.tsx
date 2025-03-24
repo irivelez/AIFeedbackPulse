@@ -38,7 +38,6 @@ export function BenchmarkReportGenerator({
   benchmarkData 
 }: BenchmarkReportGeneratorProps) {
   const [isGenerating, setIsGenerating] = useState(false);
-  const reportRef = useRef<HTMLDivElement>(null);
   
   // Get maturity score and label
   const maturityScore = assessmentData?.aiInsight?.readinessScore || 50;
@@ -126,7 +125,7 @@ export function BenchmarkReportGenerator({
         <div className="bg-white rounded border p-4 max-h-96 overflow-auto">
           <div className="scale-90 origin-top">
             {/* This div contains the actual report content */}
-            <div ref={reportRef} className="p-8 bg-white text-black">
+            <div ref={targetRef} className="p-8 bg-white text-black">
               {/* Report Header */}
               <div className="border-b pb-4 mb-6">
                 <h1 className="text-2xl font-bold text-center">
