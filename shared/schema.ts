@@ -13,67 +13,49 @@ export const companies = pgTable("companies", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// Infrastructure table
-export const infrastructures = pgTable("infrastructures", {
+// Tech stack table
+export const techStacks = pgTable("tech_stacks", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").notNull().references(() => companies.id),
-  onPremises: boolean("on_premises").default(false).notNull(),
-  privateCloud: boolean("private_cloud").default(false).notNull(),
-  publicCloud: boolean("public_cloud").default(false).notNull(),
-  hybridCloud: boolean("hybrid_cloud").default(false).notNull(),
-  erp: boolean("erp").default(false).notNull(),
-  crm: boolean("crm").default(false).notNull(),
-  hrManagement: boolean("hr_management").default(false).notNull(),
-  ecommerce: boolean("ecommerce").default(false).notNull(),
-  supplyChain: boolean("supply_chain").default(false).notNull(),
-  customBuilt: boolean("custom_built").default(false).notNull(),
-  dataStorage: text("data_storage").notNull(),
+  deploymentType: text("deployment_type").notNull(), // on-premises, cloud, hybrid
+  mainSystems: jsonb("main_systems").notNull(), // list of systems they use
+  customSystems: boolean("custom_systems").default(false).notNull(),
+  dataManagement: text("data_management").notNull(), // how they manage data
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// Challenges table
-export const challenges = pgTable("challenges", {
+// Pain points table
+export const painPoints = pgTable("pain_points", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").notNull().references(() => companies.id),
-  legacySystems: boolean("legacy_systems").default(false).notNull(),
-  integrationIssues: boolean("integration_issues").default(false).notNull(),
-  dataManagement: boolean("data_management").default(false).notNull(),
-  securityConcerns: boolean("security_concerns").default(false).notNull(),
-  lackOfSkills: boolean("lack_of_skills").default(false).notNull(),
-  highItCosts: boolean("high_it_costs").default(false).notNull(),
-  scalingInfrastructure: boolean("scaling_infrastructure").default(false).notNull(),
-  priority: text("priority").notNull(),
-  specificChallenges: text("specific_challenges").notNull(),
+  technicalChallenges: jsonb("technical_challenges").notNull(), // list of challenges
+  priority: text("priority").notNull(), // what they want to fix first
+  businessImpact: text("business_impact").notNull(), // how it affects their business
+  previousAttempts: text("previous_attempts").notNull(), // what they've tried before
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// AI Readiness table
-export const aiReadiness = pgTable("ai_readiness", {
+// AI Familiarity table
+export const aiFamiliarity = pgTable("ai_familiarity", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").notNull().references(() => companies.id),
-  dataQuality: integer("data_quality").notNull(),
-  aiSkills: integer("ai_skills").notNull(),
-  leadership: integer("leadership").notNull(),
-  nlp: boolean("nlp").default(false).notNull(),
-  ml: boolean("ml").default(false).notNull(),
-  computerVision: boolean("computer_vision").default(false).notNull(),
-  rpa: boolean("rpa").default(false).notNull(),
-  recommendationSystems: boolean("recommendation_systems").default(false).notNull(),
+  familiarity: integer("familiarity").notNull(), // 1-5 scale
+  currentUses: jsonb("current_uses").notNull(), // how they currently use AI if at all
+  interests: jsonb("interests").notNull(), // what AI capabilities interest them
+  concerns: jsonb("concerns").notNull(), // what concerns they have about AI
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// Success Criteria table
-export const successCriteria = pgTable("success_criteria", {
+// Contact Information table
+export const contactInfo = pgTable("contact_info", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").notNull().references(() => companies.id),
-  criteria: text("criteria").notNull(),
-  timeline: text("timeline").notNull(),
-  budget: text("budget").notNull(),
   name: text("name").notNull(),
   email: text("email").notNull(),
   phone: text("phone").notNull(),
   preferredContact: text("preferred_contact").notNull(),
-  consent: boolean("consent").notNull(),
+  feedbackPermission: boolean("feedback_permission").default(false).notNull(),
+  insightPermission: boolean("insight_permission").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -83,8 +65,9 @@ export const aiInsights = pgTable("ai_insights", {
   companyId: integer("company_id").notNull().references(() => companies.id),
   query: text("query").notNull(),
   response: text("response").notNull(),
-  maturityScore: integer("maturity_score").notNull(),
-  recommendations: jsonb("recommendations").notNull(),
+  readinessScore: integer("readiness_score").notNull(),
+  keyObservations: jsonb("key_observations").notNull(),
+  citations: jsonb("citations").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -93,17 +76,16 @@ export const assessments = pgTable("assessments", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").notNull().references(() => companies.id),
   status: text("status").notNull().default("in_progress"),
-  score: integer("score"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   completedAt: timestamp("completed_at"),
 });
 
 // Insert schemas for validation
 export const insertCompanySchema = createInsertSchema(companies).omit({ id: true, createdAt: true });
-export const insertInfrastructureSchema = createInsertSchema(infrastructures).omit({ id: true, createdAt: true });
-export const insertChallengesSchema = createInsertSchema(challenges).omit({ id: true, createdAt: true });
-export const insertAiReadinessSchema = createInsertSchema(aiReadiness).omit({ id: true, createdAt: true });
-export const insertSuccessCriteriaSchema = createInsertSchema(successCriteria).omit({ id: true, createdAt: true });
+export const insertTechStackSchema = createInsertSchema(techStacks).omit({ id: true, createdAt: true });
+export const insertPainPointsSchema = createInsertSchema(painPoints).omit({ id: true, createdAt: true });
+export const insertAiFamiliaritySchema = createInsertSchema(aiFamiliarity).omit({ id: true, createdAt: true });
+export const insertContactInfoSchema = createInsertSchema(contactInfo).omit({ id: true, createdAt: true });
 export const insertAiInsightsSchema = createInsertSchema(aiInsights).omit({ id: true, createdAt: true });
 export const insertAssessmentSchema = createInsertSchema(assessments).omit({ id: true, createdAt: true, completedAt: true });
 
@@ -111,17 +93,17 @@ export const insertAssessmentSchema = createInsertSchema(assessments).omit({ id:
 export type Company = typeof companies.$inferSelect;
 export type InsertCompany = z.infer<typeof insertCompanySchema>;
 
-export type Infrastructure = typeof infrastructures.$inferSelect;
-export type InsertInfrastructure = z.infer<typeof insertInfrastructureSchema>;
+export type TechStack = typeof techStacks.$inferSelect;
+export type InsertTechStack = z.infer<typeof insertTechStackSchema>;
 
-export type Challenge = typeof challenges.$inferSelect;
-export type InsertChallenge = z.infer<typeof insertChallengesSchema>;
+export type PainPoint = typeof painPoints.$inferSelect;
+export type InsertPainPoint = z.infer<typeof insertPainPointsSchema>;
 
-export type AiReadiness = typeof aiReadiness.$inferSelect;
-export type InsertAiReadiness = z.infer<typeof insertAiReadinessSchema>;
+export type AiFamiliarityData = typeof aiFamiliarity.$inferSelect;
+export type InsertAiFamiliarityData = z.infer<typeof insertAiFamiliaritySchema>;
 
-export type SuccessCriteria = typeof successCriteria.$inferSelect;
-export type InsertSuccessCriteria = z.infer<typeof insertSuccessCriteriaSchema>;
+export type ContactInfo = typeof contactInfo.$inferSelect;
+export type InsertContactInfo = z.infer<typeof insertContactInfoSchema>;
 
 export type AiInsight = typeof aiInsights.$inferSelect;
 export type InsertAiInsight = z.infer<typeof insertAiInsightsSchema>;
@@ -129,13 +111,30 @@ export type InsertAiInsight = z.infer<typeof insertAiInsightsSchema>;
 export type Assessment = typeof assessments.$inferSelect;
 export type InsertAssessment = z.infer<typeof insertAssessmentSchema>;
 
+// Chat conversation (used for the chat-like interface)
+export const conversationSchema = z.object({
+  id: z.string().optional(),
+  messages: z.array(
+    z.object({
+      id: z.string(),
+      role: z.enum(['system', 'user', 'assistant']),
+      content: z.string(),
+      timestamp: z.date().optional(),
+    })
+  ),
+  currentQuestion: z.string().optional(),
+  progress: z.number(),
+  complete: z.boolean().default(false),
+});
+export type Conversation = z.infer<typeof conversationSchema>;
+
 // Full Assessment Type (combines all steps)
 export const fullAssessmentSchema = z.object({
   company: insertCompanySchema,
-  infrastructure: insertInfrastructureSchema.omit({ companyId: true }),
-  challenges: insertChallengesSchema.omit({ companyId: true }),
-  aiReadiness: insertAiReadinessSchema.omit({ companyId: true }),
-  successCriteria: insertSuccessCriteriaSchema.omit({ companyId: true }),
+  techStack: insertTechStackSchema.omit({ companyId: true }),
+  painPoints: insertPainPointsSchema.omit({ companyId: true }),
+  aiFamiliarity: insertAiFamiliaritySchema.omit({ companyId: true }),
+  contactInfo: insertContactInfoSchema.omit({ companyId: true }),
 });
 
 export type FullAssessment = z.infer<typeof fullAssessmentSchema>;

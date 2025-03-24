@@ -25,8 +25,9 @@ interface PerplexityResponse {
 
 export async function getAiInsights(assessment: FullAssessment): Promise<{
   response: string;
-  maturityScore: number;
-  recommendations: string[];
+  readinessScore: number;
+  keyObservations: string[];
+  citations: string[];
 }> {
   try {
     // Create a prompt based on the assessment data
@@ -43,7 +44,12 @@ export async function getAiInsights(assessment: FullAssessment): Promise<{
         messages: [
           {
             role: 'system',
-            content: 'You are an AI digital transformation consultant specializing in helping businesses adopt AI technologies. Provide concise, actionable insights based on the assessment data provided. Include a digital maturity score (0-100) and 3-4 specific recommendations.'
+            content: `You are an AI assistant that helps IT professionals understand their technological landscape and readiness for digital transformation. 
+            Your goal is to provide a thoughtful analysis of their current situation, WITHOUT suggesting solutions or implementations.
+            Focus on understanding their pain points and challenges, not on selling or prescribing specific technologies.
+            Include an AI readiness score (0-100) and 3-4 key observations about their situation.
+            Base your insights on publicly available information from industry reports, case studies, and research papers.
+            Always cite your sources.`
           },
           {
             role: 'user',
@@ -53,6 +59,8 @@ export async function getAiInsights(assessment: FullAssessment): Promise<{
         temperature: 0.2,
         max_tokens: 800,
         top_p: 0.9,
+        search_domain_filter: ["perplexity.ai"],
+        return_citations: true,
         stream: false
       })
     });
@@ -63,26 +71,32 @@ export async function getAiInsights(assessment: FullAssessment): Promise<{
 
     const data: PerplexityResponse = await response.json();
     
-    // Extract the insights, maturity score, and recommendations
-    return parseAiResponse(data.choices[0].message.content);
+    // Extract the insights, readiness score, and key observations
+    const parsedResponse = parseAiResponse(data.choices[0].message.content);
+    
+    return {
+      ...parsedResponse,
+      citations: data.citations || []
+    };
   } catch (error) {
     console.error('Error getting AI insights:', error);
     return {
       response: 'We encountered an issue generating AI insights. Please try again later.',
-      maturityScore: 50,
-      recommendations: [
-        'Consider reviewing your current technology stack',
-        'Assess your organization\'s data management practices',
-        'Evaluate staff training needs for digital skills',
-        'Explore industry-specific AI use cases'
-      ]
+      readinessScore: 50,
+      keyObservations: [
+        'Based on the information provided, we can see you have specific technical challenges',
+        'Your current technology infrastructure has both strengths and limitations',
+        'There may be opportunities to improve your data management approach',
+        'Your team\'s experience with technology appears to be a key factor'
+      ],
+      citations: []
     };
   }
 }
 
 function createPrompt(assessment: FullAssessment): string {
   return `
-I need a digital transformation assessment for a ${assessment.company.companySize} company in the ${assessment.company.industry} industry in ${assessment.company.country}.
+I need an analysis of the technological landscape and digital transformation challenges for a ${assessment.company.companySize} company in the ${assessment.company.industry} industry based in ${assessment.company.country}.
 
 COMPANY PROFILE:
 - Industry: ${assessment.company.industry}
@@ -90,105 +104,66 @@ COMPANY PROFILE:
 - Role of respondent: ${assessment.company.role}
 - Country: ${assessment.company.country}
 
-INFRASTRUCTURE:
-- On-premises: ${assessment.infrastructure.onPremises ? 'Yes' : 'No'}
-- Private cloud: ${assessment.infrastructure.privateCloud ? 'Yes' : 'No'}
-- Public cloud: ${assessment.infrastructure.publicCloud ? 'Yes' : 'No'}
-- Hybrid cloud: ${assessment.infrastructure.hybridCloud ? 'Yes' : 'No'}
-- Critical systems: ${buildSystemsList(assessment.infrastructure)}
-- Data storage: ${assessment.infrastructure.dataStorage}
+TECHNOLOGY STACK:
+- Deployment type: ${assessment.techStack.deploymentType}
+- Main systems: ${Array.isArray(assessment.techStack.mainSystems) ? assessment.techStack.mainSystems.join(', ') : JSON.stringify(assessment.techStack.mainSystems)}
+- Custom systems: ${assessment.techStack.customSystems ? 'Yes' : 'No'}
+- Data management approach: ${assessment.techStack.dataManagement}
 
-CHALLENGES:
-- Main challenges: ${buildChallengesList(assessment.challenges)}
-- Top priority: ${assessment.challenges.priority}
-- Specific process to improve: ${assessment.challenges.specificChallenges}
+PAIN POINTS:
+- Technical challenges: ${Array.isArray(assessment.painPoints.technicalChallenges) ? assessment.painPoints.technicalChallenges.join(', ') : JSON.stringify(assessment.painPoints.technicalChallenges)}
+- Top priority to address: ${assessment.painPoints.priority}
+- Business impact: ${assessment.painPoints.businessImpact}
+- Previous solution attempts: ${assessment.painPoints.previousAttempts}
 
-AI READINESS:
-- Data quality (1-5): ${assessment.aiReadiness.dataQuality}
-- AI skills (1-5): ${assessment.aiReadiness.aiSkills}
-- Leadership support (1-5): ${assessment.aiReadiness.leadership}
-- AI interests: ${buildAiInterestsList(assessment.aiReadiness)}
-
-IMPLEMENTATION:
-- Success criteria: ${assessment.successCriteria.criteria}
-- Timeline: ${assessment.successCriteria.timeline}
-- Budget: ${assessment.successCriteria.budget}
+AI FAMILIARITY:
+- Familiarity level (1-5): ${assessment.aiFamiliarity.familiarity}
+- Current AI uses: ${Array.isArray(assessment.aiFamiliarity.currentUses) ? assessment.aiFamiliarity.currentUses.join(', ') : JSON.stringify(assessment.aiFamiliarity.currentUses)}
+- AI capabilities of interest: ${Array.isArray(assessment.aiFamiliarity.interests) ? assessment.aiFamiliarity.interests.join(', ') : JSON.stringify(assessment.aiFamiliarity.interests)}
+- AI concerns: ${Array.isArray(assessment.aiFamiliarity.concerns) ? assessment.aiFamiliarity.concerns.join(', ') : JSON.stringify(assessment.aiFamiliarity.concerns)}
 
 Please provide:
-1. A digital maturity score (0-100)
-2. A brief assessment of their readiness for AI adoption
-3. 3-4 concrete recommendations for next steps
-4. Industry-specific insights for their digital transformation journey
+1. An AI readiness score (0-100) based on their current technology setup and challenges
+2. An analysis of their current technological situation (without suggesting solutions)
+3. 3-4 key observations about their specific challenges and pain points
+4. Industry context for their situation, referencing public information, industry reports, or research
 
 Format the response as:
-DIGITAL MATURITY SCORE: [Score/100]
+AI READINESS SCORE: [Score/100]
 
-ASSESSMENT:
-[Brief assessment text]
+ANALYSIS:
+[Brief analysis text - focus on understanding their situation, not suggesting solutions]
 
-RECOMMENDATIONS:
-- [Recommendation 1]
-- [Recommendation 2]
-- [Recommendation 3]
-- [Recommendation 4 if applicable]
+KEY OBSERVATIONS:
+- [Observation 1]
+- [Observation 2]
+- [Observation 3]
+- [Observation 4 if applicable]
+
+INDUSTRY CONTEXT:
+[Brief industry context with references to public information sources]
 `;
-}
-
-function buildSystemsList(infrastructure: FullAssessment['infrastructure']): string {
-  const systems = [];
-  if (infrastructure.erp) systems.push('ERP');
-  if (infrastructure.crm) systems.push('CRM');
-  if (infrastructure.hrManagement) systems.push('HR Management');
-  if (infrastructure.ecommerce) systems.push('E-commerce');
-  if (infrastructure.supplyChain) systems.push('Supply Chain');
-  if (infrastructure.customBuilt) systems.push('Custom-built applications');
-  
-  return systems.length > 0 ? systems.join(', ') : 'None specified';
-}
-
-function buildChallengesList(challenges: FullAssessment['challenges']): string {
-  const challengesList = [];
-  if (challenges.legacySystems) challengesList.push('Legacy systems');
-  if (challenges.integrationIssues) challengesList.push('Integration issues');
-  if (challenges.dataManagement) challengesList.push('Data management');
-  if (challenges.securityConcerns) challengesList.push('Security concerns');
-  if (challenges.lackOfSkills) challengesList.push('Lack of skills');
-  if (challenges.highItCosts) challengesList.push('High IT costs');
-  if (challenges.scalingInfrastructure) challengesList.push('Scaling infrastructure');
-  
-  return challengesList.length > 0 ? challengesList.join(', ') : 'None specified';
-}
-
-function buildAiInterestsList(aiReadiness: FullAssessment['aiReadiness']): string {
-  const interests = [];
-  if (aiReadiness.nlp) interests.push('Natural Language Processing');
-  if (aiReadiness.ml) interests.push('Machine Learning/Predictive Analytics');
-  if (aiReadiness.computerVision) interests.push('Computer Vision');
-  if (aiReadiness.rpa) interests.push('Robotic Process Automation');
-  if (aiReadiness.recommendationSystems) interests.push('Recommendation Systems');
-  
-  return interests.length > 0 ? interests.join(', ') : 'None specified';
 }
 
 function parseAiResponse(content: string): {
   response: string;
-  maturityScore: number;
-  recommendations: string[];
+  readinessScore: number;
+  keyObservations: string[];
 } {
   // Default values
-  let maturityScore = 50;
-  let recommendations: string[] = [];
+  let readinessScore = 50;
+  let keyObservations: string[] = [];
   
-  // Extract maturity score
-  const scoreMatch = content.match(/DIGITAL MATURITY SCORE:\s*(\d+)/i);
+  // Extract readiness score
+  const scoreMatch = content.match(/AI READINESS SCORE:\s*(\d+)/i);
   if (scoreMatch && scoreMatch[1]) {
-    maturityScore = parseInt(scoreMatch[1], 10);
+    readinessScore = parseInt(scoreMatch[1], 10);
   }
   
-  // Extract recommendations
-  const recommendationsSection = content.match(/RECOMMENDATIONS:([\s\S]*?)(?:\n\n|$)/i);
-  if (recommendationsSection && recommendationsSection[1]) {
-    recommendations = recommendationsSection[1]
+  // Extract key observations
+  const observationsSection = content.match(/KEY OBSERVATIONS:([\s\S]*?)(?:\n\n|$)/i);
+  if (observationsSection && observationsSection[1]) {
+    keyObservations = observationsSection[1]
       .split('\n')
       .map(line => line.trim())
       .filter(line => line.startsWith('-') || line.startsWith('*'))
@@ -196,19 +171,19 @@ function parseAiResponse(content: string): {
       .filter(line => line.length > 0);
   }
   
-  // If no recommendations were extracted, provide default ones
-  if (recommendations.length === 0) {
-    recommendations = [
-      'Consider conducting a comprehensive data audit',
-      'Develop a clear AI adoption roadmap',
-      'Invest in staff training and skill development',
-      'Start with a small, focused AI proof-of-concept'
+  // If no observations were extracted, provide default ones
+  if (keyObservations.length === 0) {
+    keyObservations = [
+      'Your technology infrastructure has specific characteristics that impact your operations',
+      'Your technical challenges appear to be common in your industry',
+      'Your approach to data management affects your overall technology effectiveness',
+      'Your team\'s familiarity with advanced technologies is a significant factor'
     ];
   }
   
   return {
     response: content,
-    maturityScore,
-    recommendations
+    readinessScore,
+    keyObservations
   };
 }

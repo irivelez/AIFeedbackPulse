@@ -1,9 +1,9 @@
 import { 
   Company, InsertCompany, 
-  Infrastructure, InsertInfrastructure,
-  Challenge, InsertChallenge,
-  AiReadiness, InsertAiReadiness,
-  SuccessCriteria, InsertSuccessCriteria,
+  TechStack, InsertTechStack,
+  PainPoint, InsertPainPoint,
+  AiFamiliarityData, InsertAiFamiliarityData,
+  ContactInfo, InsertContactInfo,
   AiInsight, InsertAiInsight,
   Assessment, InsertAssessment,
   FullAssessment
@@ -11,8 +11,8 @@ import {
 import { db } from "./db";
 import { eq } from "drizzle-orm";
 import { 
-  companies, infrastructures, challenges, 
-  aiReadiness, successCriteria, aiInsights, assessments 
+  companies, techStacks, painPoints, 
+  aiFamiliarity, contactInfo, aiInsights, assessments 
 } from "@shared/schema";
 
 export interface IStorage {
@@ -20,21 +20,21 @@ export interface IStorage {
   createCompany(data: InsertCompany): Promise<Company>;
   getCompany(id: number): Promise<Company | undefined>;
   
-  // Infrastructure methods
-  createInfrastructure(data: InsertInfrastructure): Promise<Infrastructure>;
-  getInfrastructure(companyId: number): Promise<Infrastructure | undefined>;
+  // Tech Stack methods
+  createTechStack(data: InsertTechStack): Promise<TechStack>;
+  getTechStack(companyId: number): Promise<TechStack | undefined>;
   
-  // Challenges methods
-  createChallenges(data: InsertChallenge): Promise<Challenge>;
-  getChallenges(companyId: number): Promise<Challenge | undefined>;
+  // Pain Points methods
+  createPainPoints(data: InsertPainPoint): Promise<PainPoint>;
+  getPainPoints(companyId: number): Promise<PainPoint | undefined>;
   
-  // AI Readiness methods
-  createAiReadiness(data: InsertAiReadiness): Promise<AiReadiness>;
-  getAiReadiness(companyId: number): Promise<AiReadiness | undefined>;
+  // AI Familiarity methods
+  createAiFamiliarity(data: InsertAiFamiliarityData): Promise<AiFamiliarityData>;
+  getAiFamiliarity(companyId: number): Promise<AiFamiliarityData | undefined>;
   
-  // Success Criteria methods
-  createSuccessCriteria(data: InsertSuccessCriteria): Promise<SuccessCriteria>;
-  getSuccessCriteria(companyId: number): Promise<SuccessCriteria | undefined>;
+  // Contact Info methods
+  createContactInfo(data: InsertContactInfo): Promise<ContactInfo>;
+  getContactInfo(companyId: number): Promise<ContactInfo | undefined>;
   
   // AI Insights methods
   createAiInsight(data: InsertAiInsight): Promise<AiInsight>;
@@ -56,10 +56,10 @@ export interface IStorage {
   getFullAssessment(assessmentId: number): Promise<{
     assessment: Assessment;
     company: Company;
-    infrastructure?: Infrastructure;
-    challenges?: Challenge;
-    aiReadiness?: AiReadiness;
-    successCriteria?: SuccessCriteria;
+    techStack?: TechStack;
+    painPoints?: PainPoint;
+    aiFamiliarityData?: AiFamiliarityData;
+    contactInfo?: ContactInfo;
     aiInsight?: AiInsight;
   } | undefined>;
 }
@@ -82,72 +82,72 @@ export class DatabaseStorage implements IStorage {
     return company;
   }
   
-  // Infrastructure methods
-  async createInfrastructure(data: InsertInfrastructure): Promise<Infrastructure> {
-    const [infrastructure] = await db
-      .insert(infrastructures)
+  // Tech Stack methods
+  async createTechStack(data: InsertTechStack): Promise<TechStack> {
+    const [techStack] = await db
+      .insert(techStacks)
       .values(data)
       .returning();
-    return infrastructure;
+    return techStack;
   }
 
-  async getInfrastructure(companyId: number): Promise<Infrastructure | undefined> {
-    const [infrastructure] = await db
+  async getTechStack(companyId: number): Promise<TechStack | undefined> {
+    const [techStack] = await db
       .select()
-      .from(infrastructures)
-      .where(eq(infrastructures.companyId, companyId));
-    return infrastructure;
+      .from(techStacks)
+      .where(eq(techStacks.companyId, companyId));
+    return techStack;
   }
   
-  // Challenges methods
-  async createChallenges(data: InsertChallenge): Promise<Challenge> {
-    const [challenge] = await db
-      .insert(challenges)
+  // Pain Points methods
+  async createPainPoints(data: InsertPainPoint): Promise<PainPoint> {
+    const [painPoint] = await db
+      .insert(painPoints)
       .values(data)
       .returning();
-    return challenge;
+    return painPoint;
   }
 
-  async getChallenges(companyId: number): Promise<Challenge | undefined> {
-    const [challenge] = await db
+  async getPainPoints(companyId: number): Promise<PainPoint | undefined> {
+    const [painPoint] = await db
       .select()
-      .from(challenges)
-      .where(eq(challenges.companyId, companyId));
-    return challenge;
+      .from(painPoints)
+      .where(eq(painPoints.companyId, companyId));
+    return painPoint;
   }
   
-  // AI Readiness methods
-  async createAiReadiness(data: InsertAiReadiness): Promise<AiReadiness> {
-    const [readiness] = await db
-      .insert(aiReadiness)
+  // AI Familiarity methods
+  async createAiFamiliarity(data: InsertAiFamiliarityData): Promise<AiFamiliarityData> {
+    const [familiarityData] = await db
+      .insert(aiFamiliarity)
       .values(data)
       .returning();
-    return readiness;
+    return familiarityData;
   }
 
-  async getAiReadiness(companyId: number): Promise<AiReadiness | undefined> {
-    const [readiness] = await db
+  async getAiFamiliarity(companyId: number): Promise<AiFamiliarityData | undefined> {
+    const [familiarityData] = await db
       .select()
-      .from(aiReadiness)
-      .where(eq(aiReadiness.companyId, companyId));
-    return readiness;
+      .from(aiFamiliarity)
+      .where(eq(aiFamiliarity.companyId, companyId));
+    return familiarityData;
   }
   
-  // Success Criteria methods
-  async createSuccessCriteria(data: InsertSuccessCriteria): Promise<SuccessCriteria> {
-    const [criteria] = await db
-      .insert(successCriteria)
+  // Contact Info methods
+  async createContactInfo(data: InsertContactInfo): Promise<ContactInfo> {
+    const [contactInfoData] = await db
+      .insert(contactInfo)
       .values(data)
       .returning();
-    return criteria;
+    return contactInfoData;
   }
 
-  async getSuccessCriteria(companyId: number): Promise<SuccessCriteria | undefined> {
-    const [criteria] = await db
+  async getContactInfo(companyId: number): Promise<ContactInfo | undefined> {
+    const [contactInfoData] = await db
       .select()
-      .from(successCriteria)
-      .where(eq(successCriteria.companyId, companyId));
-    return criteria;
+      .from(contactInfo)
+      .where(eq(contactInfo.companyId, companyId));
+    return contactInfoData;
   }
   
   // AI Insights methods
@@ -212,27 +212,27 @@ export class DatabaseStorage implements IStorage {
       status: 'in_progress'
     });
     
-    // Create infrastructure with company id
-    await this.createInfrastructure({
-      ...data.infrastructure,
+    // Create tech stack with company id
+    await this.createTechStack({
+      ...data.techStack,
       companyId: company.id
     });
     
-    // Create challenges with company id
-    await this.createChallenges({
-      ...data.challenges,
+    // Create pain points with company id
+    await this.createPainPoints({
+      ...data.painPoints,
       companyId: company.id
     });
     
-    // Create AI readiness with company id
-    await this.createAiReadiness({
-      ...data.aiReadiness,
+    // Create AI familiarity with company id
+    await this.createAiFamiliarity({
+      ...data.aiFamiliarity,
       companyId: company.id
     });
     
-    // Create success criteria with company id
-    await this.createSuccessCriteria({
-      ...data.successCriteria,
+    // Create contact info with company id
+    await this.createContactInfo({
+      ...data.contactInfo,
       companyId: company.id
     });
     
@@ -244,10 +244,10 @@ export class DatabaseStorage implements IStorage {
   async getFullAssessment(assessmentId: number): Promise<{
     assessment: Assessment;
     company: Company;
-    infrastructure?: Infrastructure;
-    challenges?: Challenge;
-    aiReadiness?: AiReadiness;
-    successCriteria?: SuccessCriteria;
+    techStack?: TechStack;
+    painPoints?: PainPoint;
+    aiFamiliarityData?: AiFamiliarityData;
+    contactInfo?: ContactInfo;
     aiInsight?: AiInsight;
   } | undefined> {
     const assessment = await this.getAssessment(assessmentId);
@@ -256,19 +256,19 @@ export class DatabaseStorage implements IStorage {
     const company = await this.getCompany(assessment.companyId);
     if (!company) return undefined;
     
-    const infrastructure = await this.getInfrastructure(company.id);
-    const challenges = await this.getChallenges(company.id);
-    const aiReadiness = await this.getAiReadiness(company.id);
-    const successCriteria = await this.getSuccessCriteria(company.id);
+    const techStack = await this.getTechStack(company.id);
+    const painPoints = await this.getPainPoints(company.id);
+    const aiFamiliarityData = await this.getAiFamiliarity(company.id);
+    const contactInfo = await this.getContactInfo(company.id);
     const aiInsight = await this.getAiInsight(company.id);
     
     return {
       assessment,
       company,
-      infrastructure,
-      challenges,
-      aiReadiness,
-      successCriteria,
+      techStack,
+      painPoints,
+      aiFamiliarityData,
+      contactInfo,
       aiInsight
     };
   }
